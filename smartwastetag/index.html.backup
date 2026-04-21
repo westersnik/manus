@@ -1,0 +1,1126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SmartWasteTag – Intelligent Waste Bin Level Monitoring</title>
+  <meta name="description" content="SmartWasteTag is a Eurostars-funded research project developing an affordable, ruggedized VCSL TOF Laser Sensor to monitor fill levels in waste bins. A joint initiative by RFID Solutions AS, Intspo AS, and IRNAS." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --green-dark:   #1a4731;
+      --green-mid:    #2d6a4f;
+      --green-light:  #52b788;
+      --green-pale:   #d8f3dc;
+      --accent:       #40916c;
+      --text-dark:    #111827;
+      --text-mid:     #374151;
+      --text-light:   #6b7280;
+      --bg-light:     #f9fafb;
+      --bg-white:     #ffffff;
+      --border:       #e5e7eb;
+      --shadow-sm:    0 1px 3px rgba(0,0,0,.08), 0 1px 2px rgba(0,0,0,.06);
+      --shadow-md:    0 4px 16px rgba(0,0,0,.10);
+      --shadow-lg:    0 10px 40px rgba(0,0,0,.12);
+      --radius:       12px;
+      --radius-lg:    20px;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      color: var(--text-dark);
+      background: var(--bg-white);
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      background: rgba(255,255,255,.95);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 0 2rem;
+      display: flex; align-items: center; justify-content: space-between;
+      height: 68px;
+    }
+    .nav-brand {
+      display: flex; align-items: center; gap: .75rem;
+      text-decoration: none;
+    }
+    .nav-logo-badge {
+      background: linear-gradient(135deg, var(--green-mid), var(--green-light));
+      color: #fff;
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 700;
+      font-size: .85rem;
+      letter-spacing: .04em;
+      padding: .35rem .75rem;
+      border-radius: 8px;
+    }
+    .nav-brand-name {
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 700;
+      font-size: 1.1rem;
+      color: var(--green-dark);
+    }
+    .nav-links {
+      display: flex; align-items: center; gap: 2rem;
+      list-style: none;
+    }
+    .nav-links a {
+      text-decoration: none;
+      color: var(--text-mid);
+      font-size: .9rem;
+      font-weight: 500;
+      transition: color .2s;
+    }
+    .nav-links a:hover { color: var(--green-mid); }
+    .nav-cta {
+      background: var(--green-mid);
+      color: #fff !important;
+      padding: .5rem 1.25rem;
+      border-radius: 8px;
+      transition: background .2s !important;
+    }
+    .nav-cta:hover { background: var(--green-dark) !important; color: #fff !important; }
+
+    /* ── HERO ── */
+    .hero {
+      min-height: 100vh;
+      background: linear-gradient(160deg, var(--green-dark) 0%, var(--green-mid) 55%, var(--accent) 100%);
+      display: flex; align-items: center;
+      padding: 7rem 2rem 4rem;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.04'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+    }
+    .hero-inner {
+      max-width: 1200px; margin: 0 auto; width: 100%;
+      display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; align-items: center;
+      position: relative; z-index: 1;
+    }
+    .hero-badge {
+      display: inline-flex; align-items: center; gap: .5rem;
+      background: rgba(255,255,255,.15);
+      border: 1px solid rgba(255,255,255,.25);
+      color: #fff;
+      font-size: .8rem;
+      font-weight: 600;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+      padding: .4rem 1rem;
+      border-radius: 50px;
+      margin-bottom: 1.5rem;
+    }
+    .hero-badge-dot {
+      width: 7px; height: 7px;
+      background: var(--green-light);
+      border-radius: 50%;
+      animation: pulse 2s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: .6; transform: scale(1.3); }
+    }
+    .hero h1 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: clamp(2.2rem, 4.5vw, 3.4rem);
+      font-weight: 800;
+      color: #fff;
+      line-height: 1.15;
+      margin-bottom: 1.5rem;
+    }
+    .hero h1 span { color: var(--green-light); }
+    .hero-desc {
+      color: rgba(255,255,255,.85);
+      font-size: 1.1rem;
+      line-height: 1.7;
+      margin-bottom: 2.5rem;
+      max-width: 520px;
+    }
+    .hero-actions { display: flex; gap: 1rem; flex-wrap: wrap; }
+    .btn-primary {
+      display: inline-flex; align-items: center; gap: .5rem;
+      background: #fff;
+      color: var(--green-dark);
+      font-weight: 700;
+      font-size: .95rem;
+      padding: .85rem 1.75rem;
+      border-radius: 10px;
+      text-decoration: none;
+      transition: transform .2s, box-shadow .2s;
+      box-shadow: var(--shadow-md);
+    }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: var(--shadow-lg); }
+    .btn-secondary {
+      display: inline-flex; align-items: center; gap: .5rem;
+      background: rgba(255,255,255,.12);
+      border: 1.5px solid rgba(255,255,255,.4);
+      color: #fff;
+      font-weight: 600;
+      font-size: .95rem;
+      padding: .85rem 1.75rem;
+      border-radius: 10px;
+      text-decoration: none;
+      transition: background .2s;
+    }
+    .btn-secondary:hover { background: rgba(255,255,255,.22); }
+
+    .hero-visual {
+      display: flex; justify-content: center; align-items: center;
+    }
+    .hero-img-wrap {
+      position: relative;
+      background: rgba(255,255,255,.08);
+      border: 1px solid rgba(255,255,255,.2);
+      border-radius: var(--radius-lg);
+      padding: 1.5rem;
+      backdrop-filter: blur(8px);
+    }
+    .hero-img-wrap img {
+      width: 100%; max-width: 480px;
+      border-radius: var(--radius);
+      display: block;
+    }
+    .hero-img-caption {
+      text-align: center;
+      color: rgba(255,255,255,.65);
+      font-size: .78rem;
+      margin-top: .75rem;
+      font-style: italic;
+    }
+
+    /* ── SECTION WRAPPER ── */
+    section { padding: 5rem 2rem; }
+    .container { max-width: 1200px; margin: 0 auto; }
+    .section-label {
+      display: inline-block;
+      color: var(--green-mid);
+      font-size: .8rem;
+      font-weight: 700;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      margin-bottom: .75rem;
+    }
+    .section-title {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: clamp(1.8rem, 3vw, 2.5rem);
+      font-weight: 700;
+      color: var(--text-dark);
+      line-height: 1.2;
+      margin-bottom: 1.25rem;
+    }
+    .section-subtitle {
+      color: var(--text-light);
+      font-size: 1.05rem;
+      max-width: 640px;
+      line-height: 1.7;
+    }
+
+    /* ── STATS STRIP ── */
+    .stats-strip {
+      background: var(--green-dark);
+      padding: 2.5rem 2rem;
+    }
+    .stats-grid {
+      max-width: 1200px; margin: 0 auto;
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      gap: 1rem;
+      text-align: center;
+    }
+    .stat-item { padding: 1rem; }
+    .stat-number {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 2.2rem;
+      font-weight: 800;
+      color: var(--green-light);
+      display: block;
+    }
+    .stat-label {
+      color: rgba(255,255,255,.75);
+      font-size: .85rem;
+      margin-top: .25rem;
+    }
+
+    /* ── ABOUT ── */
+    .about { background: var(--bg-light); }
+    .about-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; align-items: center;
+    }
+    .about-text p { color: var(--text-mid); margin-bottom: 1rem; font-size: 1rem; line-height: 1.75; }
+    .about-text p:last-child { margin-bottom: 0; }
+    .about-img img {
+      width: 100%;
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-lg);
+    }
+    .eurostars-badge {
+      display: flex; align-items: center; gap: 1rem;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1rem 1.5rem;
+      margin-top: 1.5rem;
+      box-shadow: var(--shadow-sm);
+    }
+    .eurostars-badge img { height: 36px; object-fit: contain; }
+    .eurostars-badge-text { font-size: .85rem; color: var(--text-mid); line-height: 1.4; }
+    .eurostars-badge-text strong { color: var(--text-dark); }
+
+    /* ── HOW IT WORKS ── */
+    .how-it-works { background: var(--bg-white); }
+    .steps-grid {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.5rem;
+      margin-top: 3rem;
+    }
+    .step-card {
+      background: var(--bg-light);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 2rem 1.5rem;
+      text-align: center;
+      position: relative;
+      transition: transform .2s, box-shadow .2s;
+    }
+    .step-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-md); }
+    .step-number {
+      position: absolute; top: -14px; left: 50%; transform: translateX(-50%);
+      background: var(--green-mid);
+      color: #fff;
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 700;
+      font-size: .85rem;
+      width: 28px; height: 28px;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .step-icon {
+      font-size: 2.5rem;
+      margin-bottom: 1rem;
+      display: block;
+    }
+    .step-title {
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 700;
+      font-size: 1rem;
+      color: var(--text-dark);
+      margin-bottom: .5rem;
+    }
+    .step-desc { font-size: .88rem; color: var(--text-light); line-height: 1.6; }
+
+    /* ── TECHNOLOGY ── */
+    .technology { background: var(--bg-light); }
+    .tech-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; align-items: start;
+      margin-top: 3rem;
+    }
+    .tech-features { display: flex; flex-direction: column; gap: 1.25rem; }
+    .feature-card {
+      background: var(--bg-white);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.5rem;
+      display: flex; gap: 1rem; align-items: flex-start;
+      transition: box-shadow .2s;
+    }
+    .feature-card:hover { box-shadow: var(--shadow-md); }
+    .feature-icon {
+      background: var(--green-pale);
+      color: var(--green-mid);
+      font-size: 1.4rem;
+      width: 48px; height: 48px;
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .feature-body h4 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 700;
+      font-size: .95rem;
+      color: var(--text-dark);
+      margin-bottom: .3rem;
+    }
+    .feature-body p { font-size: .87rem; color: var(--text-light); line-height: 1.6; }
+    .tech-visuals { display: flex; flex-direction: column; gap: 1.5rem; }
+    .tech-img {
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      box-shadow: var(--shadow-md);
+    }
+    .tech-img img { width: 100%; display: block; }
+    .tech-img-caption {
+      background: var(--green-dark);
+      color: rgba(255,255,255,.8);
+      font-size: .78rem;
+      padding: .6rem 1rem;
+      text-align: center;
+    }
+
+    /* ── SYSTEM OVERVIEW ── */
+    .system-overview { background: var(--bg-white); }
+    .system-img-wrap {
+      margin-top: 3rem;
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      box-shadow: var(--shadow-lg);
+      border: 1px solid var(--border);
+    }
+    .system-img-wrap img { width: 100%; display: block; }
+    .system-flow {
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      gap: 0;
+      margin-top: 2.5rem;
+    }
+    .flow-step {
+      padding: 1.5rem;
+      text-align: center;
+      border-right: 1px solid var(--border);
+      position: relative;
+    }
+    .flow-step:last-child { border-right: none; }
+    .flow-step::after {
+      content: '→';
+      position: absolute;
+      right: -10px; top: 50%;
+      transform: translateY(-50%);
+      color: var(--green-light);
+      font-size: 1.2rem;
+      font-weight: 700;
+    }
+    .flow-step:last-child::after { display: none; }
+    .flow-icon { font-size: 2rem; margin-bottom: .75rem; display: block; }
+    .flow-title {
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 700;
+      font-size: .9rem;
+      color: var(--text-dark);
+      margin-bottom: .3rem;
+    }
+    .flow-desc { font-size: .8rem; color: var(--text-light); line-height: 1.5; }
+
+    /* ── MARKET ── */
+    .market { background: var(--green-dark); }
+    .market .section-title { color: #fff; }
+    .market .section-subtitle { color: rgba(255,255,255,.7); }
+    .market .section-label { color: var(--green-light); }
+    .market-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem;
+      margin-top: 3rem;
+    }
+    .market-card {
+      background: rgba(255,255,255,.08);
+      border: 1px solid rgba(255,255,255,.15);
+      border-radius: var(--radius-lg);
+      padding: 2rem;
+      transition: background .2s;
+    }
+    .market-card:hover { background: rgba(255,255,255,.13); }
+    .market-card-icon { font-size: 2rem; margin-bottom: 1rem; display: block; }
+    .market-card h3 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 700;
+      font-size: 1.05rem;
+      color: #fff;
+      margin-bottom: .75rem;
+    }
+    .market-card p { font-size: .88rem; color: rgba(255,255,255,.7); line-height: 1.65; }
+
+    /* ── PARTNERS ── */
+    .partners { background: var(--bg-light); }
+    .partners-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 2rem;
+      margin-top: 3rem;
+    }
+    .partner-card {
+      background: var(--bg-white);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 2.5rem 2rem;
+      text-align: center;
+      transition: transform .2s, box-shadow .2s;
+    }
+    .partner-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-lg); }
+    .partner-flag {
+      font-size: 2.5rem;
+      margin-bottom: 1rem;
+      display: block;
+    }
+    .partner-name {
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 700;
+      font-size: 1.2rem;
+      color: var(--text-dark);
+      margin-bottom: .25rem;
+    }
+    .partner-country {
+      font-size: .8rem;
+      color: var(--text-light);
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      margin-bottom: 1rem;
+    }
+    .partner-role {
+      display: inline-block;
+      background: var(--green-pale);
+      color: var(--green-mid);
+      font-size: .75rem;
+      font-weight: 700;
+      letter-spacing: .05em;
+      text-transform: uppercase;
+      padding: .3rem .85rem;
+      border-radius: 50px;
+      margin-bottom: 1rem;
+    }
+    .partner-desc { font-size: .87rem; color: var(--text-mid); line-height: 1.65; }
+    .partner-link {
+      display: inline-flex; align-items: center; gap: .35rem;
+      color: var(--green-mid);
+      font-size: .85rem;
+      font-weight: 600;
+      text-decoration: none;
+      margin-top: 1rem;
+      transition: color .2s;
+    }
+    .partner-link:hover { color: var(--green-dark); }
+
+    /* ── INTEREST FORM ── */
+    .interest { background: var(--bg-white); }
+    .interest-inner {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; align-items: start;
+    }
+    .interest-info h2 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: clamp(1.8rem, 3vw, 2.4rem);
+      font-weight: 700;
+      color: var(--text-dark);
+      margin-bottom: 1rem;
+    }
+    .interest-info p { color: var(--text-mid); font-size: 1rem; line-height: 1.75; margin-bottom: 1rem; }
+    .interest-bullets { list-style: none; margin-top: 1.5rem; display: flex; flex-direction: column; gap: .75rem; }
+    .interest-bullets li {
+      display: flex; align-items: flex-start; gap: .75rem;
+      font-size: .9rem; color: var(--text-mid);
+    }
+    .interest-bullets li::before {
+      content: '✓';
+      background: var(--green-pale);
+      color: var(--green-mid);
+      font-weight: 700;
+      font-size: .8rem;
+      width: 22px; height: 22px;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+      margin-top: .1rem;
+    }
+
+    .form-card {
+      background: var(--bg-light);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 2.5rem;
+    }
+    .form-card h3 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 700;
+      font-size: 1.3rem;
+      color: var(--text-dark);
+      margin-bottom: 1.75rem;
+    }
+    .form-group { margin-bottom: 1.25rem; }
+    .form-group label {
+      display: block;
+      font-size: .85rem;
+      font-weight: 600;
+      color: var(--text-dark);
+      margin-bottom: .4rem;
+    }
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+      width: 100%;
+      padding: .75rem 1rem;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      font-size: .9rem;
+      font-family: 'Inter', sans-serif;
+      color: var(--text-dark);
+      background: var(--bg-white);
+      transition: border-color .2s, box-shadow .2s;
+      outline: none;
+      appearance: none;
+    }
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus {
+      border-color: var(--green-mid);
+      box-shadow: 0 0 0 3px rgba(45,106,79,.12);
+    }
+    .form-group textarea { resize: vertical; min-height: 100px; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    .btn-submit {
+      width: 100%;
+      background: var(--green-mid);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: .95rem;
+      font-size: 1rem;
+      font-weight: 700;
+      font-family: 'Inter', sans-serif;
+      cursor: pointer;
+      transition: background .2s, transform .15s;
+      margin-top: .5rem;
+      display: flex; align-items: center; justify-content: center; gap: .5rem;
+    }
+    .btn-submit:hover { background: var(--green-dark); transform: translateY(-1px); }
+    .form-note {
+      text-align: center;
+      font-size: .78rem;
+      color: var(--text-light);
+      margin-top: .75rem;
+    }
+
+    /* ── FOOTER ── */
+    footer {
+      background: var(--green-dark);
+      color: rgba(255,255,255,.75);
+      padding: 3rem 2rem 2rem;
+    }
+    .footer-inner {
+      max-width: 1200px; margin: 0 auto;
+      display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 3rem;
+    }
+    .footer-brand-name {
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 700;
+      font-size: 1.2rem;
+      color: #fff;
+      margin-bottom: .5rem;
+    }
+    .footer-brand-desc { font-size: .85rem; line-height: 1.65; max-width: 320px; }
+    .footer-col h4 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 700;
+      font-size: .9rem;
+      color: #fff;
+      margin-bottom: 1rem;
+    }
+    .footer-col ul { list-style: none; display: flex; flex-direction: column; gap: .5rem; }
+    .footer-col ul li a {
+      color: rgba(255,255,255,.65);
+      text-decoration: none;
+      font-size: .85rem;
+      transition: color .2s;
+    }
+    .footer-col ul li a:hover { color: var(--green-light); }
+    .footer-bottom {
+      max-width: 1200px; margin: 2rem auto 0;
+      border-top: 1px solid rgba(255,255,255,.12);
+      padding-top: 1.5rem;
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 1rem;
+    }
+    .footer-bottom p { font-size: .8rem; }
+    .eurostars-footer {
+      display: flex; align-items: center; gap: .75rem;
+    }
+    .eurostars-footer img { height: 28px; filter: brightness(0) invert(1) opacity(.7); }
+    .eurostars-footer span { font-size: .78rem; }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 1024px) {
+      .hero-inner { grid-template-columns: 1fr; gap: 3rem; }
+      .hero-visual { display: none; }
+      .about-grid { grid-template-columns: 1fr; }
+      .tech-grid { grid-template-columns: 1fr; }
+      .interest-inner { grid-template-columns: 1fr; }
+      .footer-inner { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 768px) {
+      .stats-grid { grid-template-columns: repeat(2, 1fr); }
+      .steps-grid { grid-template-columns: repeat(2, 1fr); }
+      .market-grid { grid-template-columns: 1fr; }
+      .partners-grid { grid-template-columns: 1fr; }
+      .system-flow { grid-template-columns: 1fr 1fr; }
+      .flow-step:nth-child(2) { border-right: none; }
+      .flow-step:nth-child(2)::after { display: none; }
+      .footer-inner { grid-template-columns: 1fr; }
+      .nav-links { display: none; }
+      .form-row { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 480px) {
+      .steps-grid { grid-template-columns: 1fr; }
+      .stats-grid { grid-template-columns: 1fr 1fr; }
+      .system-flow { grid-template-columns: 1fr; }
+      .flow-step { border-right: none; border-bottom: 1px solid var(--border); }
+      .flow-step::after { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a href="#" class="nav-brand">
+    <img src="assets/rfid-solutions-logo.webp" alt="RFID Solutions" style="height:36px; object-fit:contain;" />
+    <span class="nav-brand-name" style="font-size:.95rem;">SmartWasteTag</span>
+  </a>
+  <ul class="nav-links">
+    <li><a href="#about">About</a></li>
+    <li><a href="#technology">Technology</a></li>
+    <li><a href="#system">System</a></li>
+    <li><a href="#partners">Partners</a></li>
+    <li><a href="#contact" class="nav-cta">Express Interest</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-inner">
+    <div class="hero-content">
+      <div class="hero-badge">
+        <span class="hero-badge-dot"></span>
+        Eurostars Research Project
+      </div>
+      <h1>Smarter Waste.<br><span>Smarter Cities.</span></h1>
+      <p class="hero-desc">
+        SmartWasteTag is developing an affordable, ruggedized <strong>VCSL Time-of-Flight Laser Sensor</strong> that monitors fill levels in waste bins in real time — enabling data-driven collection routes, reduced emissions, and lower operational costs for municipalities and waste management companies.
+      </p>
+      <div class="hero-actions">
+        <a href="#contact" class="btn-primary">
+          &#9993; Express Interest
+        </a>
+        <a href="#technology" class="btn-secondary">
+          &#8594; Learn More
+        </a>
+      </div>
+    </div>
+    <div class="hero-visual">
+      <div class="hero-img-wrap">
+        <img src="assets/sensor-diagram.webp" alt="SmartWasteTag sensor monitoring fill level in a waste bin" />
+        <p class="hero-img-caption">VCSL TOF Laser Sensor mounted inside waste bin lid — measuring fill level continuously</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- STATS STRIP -->
+<div class="stats-strip">
+  <div class="stats-grid">
+    <div class="stat-item">
+      <span class="stat-number">€6.5B+</span>
+      <span class="stat-label">Addressable market per segment</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-number">24 mo.</span>
+      <span class="stat-label">Project duration</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-number">3</span>
+      <span class="stat-label">Partner organisations across Europe</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-number">2027</span>
+      <span class="stat-label">Target commercial launch</span>
+    </div>
+  </div>
+</div>
+
+<!-- ABOUT -->
+<section class="about" id="about">
+  <div class="container">
+    <div class="about-grid">
+      <div class="about-text">
+        <span class="section-label">About the Project</span>
+        <h2 class="section-title">A European R&amp;D Initiative for Intelligent Waste Management</h2>
+        <p>
+          SmartWasteTag is a collaborative research and development project funded under the <strong>Eurostars programme</strong> — the leading European funding initiative for innovative SMEs. The project brings together expertise from Norway and Slovenia to develop a next-generation sensor solution for the waste management industry.
+        </p>
+        <p>
+          Today, most waste bins are collected on fixed schedules regardless of how full they are. This leads to unnecessary truck journeys, wasted fuel, increased emissions, and higher costs. SmartWasteTag addresses this inefficiency head-on by providing accurate, real-time fill-level data directly to waste management platforms and municipal IT systems.
+        </p>
+        <p>
+          The sensor is designed to be <strong>affordable enough for mass deployment</strong>, rugged enough to survive harsh outdoor conditions, and intelligent enough to operate without a battery — using power harvesting technology to eliminate maintenance overhead.
+        </p>
+        <div class="eurostars-badge">
+          <img src="assets/eurostars-logo2.png" alt="Eurostars programme logo" />
+          <div class="eurostars-badge-text">
+            <strong>Eurostars-funded project</strong><br>
+            Submitted March 2024 · 24-month development programme
+          </div>
+        </div>
+      </div>
+      <div class="about-img">
+        <img src="assets/sensor-bin-placement.webp" alt="VCSL TOF Laser Sensor positioned on the inside of a waste bin lid" />
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="how-it-works" id="how-it-works">
+  <div class="container">
+    <div style="text-align:center; max-width:640px; margin:0 auto;">
+      <span class="section-label">How It Works</span>
+      <h2 class="section-title">From Bin to Dashboard in Four Steps</h2>
+      <p class="section-subtitle">A seamless data pipeline from the sensor inside the bin lid all the way to your operations platform.</p>
+    </div>
+    <div class="steps-grid">
+      <div class="step-card">
+        <div class="step-number">1</div>
+        <span class="step-icon">&#128204;</span>
+        <div class="step-title">Sensor Measures Fill Level</div>
+        <p class="step-desc">The VCSL TOF Laser Sensor, mounted inside the bin lid, continuously measures the distance to the waste surface using time-of-flight laser technology.</p>
+      </div>
+      <div class="step-card">
+        <div class="step-number">2</div>
+        <span class="step-icon">&#128225;</span>
+        <div class="step-title">Bluetooth Transmission</div>
+        <p class="step-desc">When a collection truck approaches, the sensor transmits fill-level data via Bluetooth Low Energy (BLE) to the gateway mounted in the truck cab.</p>
+      </div>
+      <div class="step-card">
+        <div class="step-number">3</div>
+        <span class="step-icon">&#9729;</span>
+        <div class="step-title">Cloud Data Aggregation</div>
+        <p class="step-desc">The Bluetooth/5G/GPS gateway forwards data to the cloud IoT database, where it is stored, processed, and made available for analysis.</p>
+      </div>
+      <div class="step-card">
+        <div class="step-number">4</div>
+        <span class="step-icon">&#128202;</span>
+        <div class="step-title">Analytics &amp; Planning</div>
+        <p class="step-desc">The Waste Management Analytics Platform (WMAP) presents dashboards, generates reports, and integrates with municipal IT systems to optimise collection routes.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TECHNOLOGY -->
+<section class="technology" id="technology">
+  <div class="container">
+    <span class="section-label">Technology</span>
+    <h2 class="section-title">Precision Engineering for Demanding Environments</h2>
+    <p class="section-subtitle">The SmartWasteTag sensor is built around a proven VCSEL (Vertical-Cavity Surface-Emitting Laser) combined with Time-of-Flight measurement — chosen for its accuracy, low power consumption, and suitability for the challenging conditions inside waste bins.</p>
+    <div class="tech-grid">
+      <div class="tech-features">
+        <div class="feature-card">
+          <div class="feature-icon">&#128337;</div>
+          <div class="feature-body">
+            <h4>VCSEL Time-of-Flight (TOF) Sensing</h4>
+            <p>Vertical-Cavity Surface-Emitting Laser technology provides precise distance measurement with excellent accuracy and minimal power draw — ideal for continuous monitoring applications.</p>
+          </div>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">&#9889;</div>
+          <div class="feature-body">
+            <h4>Integrated Power Harvesting</h4>
+            <p>The sensor harvests ambient RF energy (WiFi and Bluetooth) to power itself, eliminating the need for batteries or wired power connections and drastically reducing maintenance costs.</p>
+          </div>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">&#128268;</div>
+          <div class="feature-body">
+            <h4>Bluetooth Low Energy (BLE) Connectivity</h4>
+            <p>Ultra-low-power BLE connectivity enables seamless data transfer to the gateway when the collection truck is within range, with no manual intervention required.</p>
+          </div>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">&#128736;</div>
+          <div class="feature-body">
+            <h4>Ruggedized Encapsulation</h4>
+            <p>Designed and manufactured to withstand the harsh mechanical, thermal, and chemical environment inside a waste bin — including vibration, moisture, and temperature extremes.</p>
+          </div>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">&#128241;</div>
+          <div class="feature-body">
+            <h4>GPS / 5G Gateway Integration</h4>
+            <p>The truck-mounted gateway combines Bluetooth data collection with GPS location tagging and 5G backhaul, enabling precise, real-time tracking of every collection event.</p>
+          </div>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">&#128279;</div>
+          <div class="feature-body">
+            <h4>Open IT Integration</h4>
+            <p>The Waste Management Analytics Platform (WMAP) is designed to integrate with existing municipal IT systems behind standard security layers, ensuring data sovereignty and compliance.</p>
+          </div>
+        </div>
+      </div>
+      <div class="tech-visuals">
+        <div class="tech-img">
+          <img src="assets/sensor-views.webp" alt="SmartWasteTag VCSL TOF Laser Sensor — front and internal views" />
+          <div class="tech-img-caption">SmartWasteTag VCSL TOF Laser Sensor — front view (left) and internal circuit board (right)</div>
+        </div>
+        <div class="tech-img">
+          <img src="assets/sensor-illustration.webp" alt="Sensor illustration showing VCSEL laser, power harvesting and Bluetooth components" />
+          <div class="tech-img-caption">Conceptual illustration of the sensor's core components: VCSEL laser, power harvesting, and BLE module</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SYSTEM OVERVIEW -->
+<section class="system-overview" id="system">
+  <div class="container">
+    <div style="text-align:center; max-width:640px; margin:0 auto;">
+      <span class="section-label">System Architecture</span>
+      <h2 class="section-title">End-to-End Connected Waste Management</h2>
+      <p class="section-subtitle">SmartWasteTag is more than a sensor — it is a complete data ecosystem connecting the bin to the boardroom.</p>
+    </div>
+    <div class="system-img-wrap">
+      <img src="assets/system-concept.webp" alt="SmartWasteTag total system concept: sensor, gateway, cloud, and IT system" />
+    </div>
+    <div class="system-flow">
+      <div class="flow-step">
+        <span class="flow-icon">&#128204;</span>
+        <div class="flow-title">SmartWasteTag Sensor</div>
+        <p class="flow-desc">Mounted inside bin lid. Measures fill level using VCSEL TOF. Powered by ambient RF harvesting.</p>
+      </div>
+      <div class="flow-step">
+        <span class="flow-icon">&#128665;</span>
+        <div class="flow-title">Bluetooth Gateway</div>
+        <p class="flow-desc">Installed in collection truck. Receives BLE data, tags with GPS location, transmits via 5G.</p>
+      </div>
+      <div class="flow-step">
+        <span class="flow-icon">&#9729;</span>
+        <div class="flow-title">Cloud IoT Database</div>
+        <p class="flow-desc">Aggregates all sensor readings. Powers dashboards, analytics, and reporting tools.</p>
+      </div>
+      <div class="flow-step">
+        <span class="flow-icon">&#127963;</span>
+        <div class="flow-title">Municipal IT Systems</div>
+        <p class="flow-desc">Secure data exchange with existing municipal platforms for route optimisation and reporting.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MARKET -->
+<section class="market" id="market">
+  <div class="container">
+    <div style="text-align:center; max-width:640px; margin:0 auto;">
+      <span class="section-label">Market Opportunity</span>
+      <h2 class="section-title">A Growing Global Need</h2>
+      <p class="section-subtitle">With a total addressable market exceeding €6.5 billion per segment, SmartWasteTag targets multiple high-value sectors from day one.</p>
+    </div>
+    <div class="market-grid">
+      <div class="market-card">
+        <span class="market-card-icon">&#127963;</span>
+        <h3>Municipalities &amp; Public Authorities</h3>
+        <p>Public bodies responsible for household waste collection face mounting pressure to reduce costs and emissions. SmartWasteTag enables demand-driven collection, cutting unnecessary truck journeys and delivering measurable sustainability outcomes.</p>
+      </div>
+      <div class="market-card">
+        <span class="market-card-icon">&#128665;</span>
+        <h3>Commercial Waste Handling Companies</h3>
+        <p>Private waste operators serving commercial and industrial clients can use SmartWasteTag to offer premium service-level agreements based on real fill-level data, differentiating their offering and improving fleet utilisation.</p>
+      </div>
+      <div class="market-card">
+        <span class="market-card-icon">&#127981;</span>
+        <h3>Other Applications</h3>
+        <p>Parks, festivals, winter sand containers, public dispensers, and industrial sites all benefit from automated fill-level monitoring. The sensor's ruggedised design and battery-free operation make it suitable for any unattended container environment.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PARTNERS -->
+<section class="partners" id="partners">
+  <div class="container">
+    <div style="text-align:center; max-width:640px; margin:0 auto;">
+      <span class="section-label">Project Consortium</span>
+      <h2 class="section-title">Built by Specialists, Led by RFID Solutions</h2>
+      <p class="section-subtitle">SmartWasteTag is a joint initiative of three complementary organisations, each contributing world-class expertise to a shared vision of smarter waste management.</p>
+    </div>
+    <div class="partners-grid">
+      <div class="partner-card">
+        <span class="partner-flag">&#127475;&#127476;</span>
+        <div class="partner-name">RFID Solutions AS</div>
+        <div class="partner-country">Norway &nbsp;·&nbsp; Project Lead &amp; Commercialisation</div>
+        <span class="partner-role">Solutions Partner</span>
+        <p class="partner-desc">
+          Founded in 2015, RFID Solutions AS is a Norwegian technology company specialising in digital tracking and traceability. The company develops software utilising RFID, GPS, and QR/barcode technologies to monitor and trace items across industries — from aquaculture to oil and gas. RFID Solutions also provides customised hardware that integrates with existing systems, and offers advisory services for GS1 standardisation and tagging technologies. RFID Solutions leads project management, market strategy, system specification, and commercial exploitation of SmartWasteTag.
+        </p>
+        <a href="https://www.rfid-solutions.no" target="_blank" rel="noopener" class="partner-link">&#8594; rfid-solutions.no</a>
+      </div>
+      <div class="partner-card">
+        <span class="partner-flag">&#127475;&#127476;</span>
+        <div class="partner-name">Intspo AS</div>
+        <div class="partner-country">Norway &nbsp;·&nbsp; Sensor Specification &amp; Validation</div>
+        <span class="partner-role">Technology Partner</span>
+        <p class="partner-desc">
+          Intspo AS is an innovative Norwegian IoT company with cutting-edge expertise in mobile connectivity, sensor systems, and tracking-as-a-service. Intspo contributes detailed technical specification of the VCSL TOF laser sensor design and leads validation of the sensor prototype against performance requirements, ensuring the final product meets the demanding standards of real-world waste management environments.
+        </p>
+        <a href="https://intspo.no" target="_blank" rel="noopener" class="partner-link">&#8594; intspo.no</a>
+      </div>
+      <div class="partner-card">
+        <span class="partner-flag">&#127480;&#127470;</span>
+        <div class="partner-name">IRNAS d.o.o.</div>
+        <div class="partner-country">Slovenia &nbsp;·&nbsp; Hardware Development</div>
+        <span class="partner-role">R&amp;D Partner</span>
+        <p class="partner-desc">
+          IRNAS is a Slovenian innovation-driven company specialising in the development of cutting-edge embedded hardware for medical, industrial, and environmental applications. With in-house manufacturing, mechanical engineering, and firmware expertise, IRNAS leads the full hardware development of the SmartWasteTag sensor — from internal electronics and power harvesting chipset design through to encapsulation, manufacturing process development, and prototype production.
+        </p>
+        <a href="https://www.irnas.eu" target="_blank" rel="noopener" class="partner-link">&#8594; irnas.eu</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- INTEREST FORM -->
+<section class="interest" id="contact">
+  <div class="container">
+    <div class="interest-inner">
+      <div class="interest-info">
+        <span class="section-label">Get Involved</span>
+        <h2>Interested in SmartWasteTag?</h2>
+        <p>
+          Whether you are a municipality looking to optimise your waste collection operations, a waste management company seeking a competitive edge, or an organisation curious about the technology — we would love to hear from you.
+        </p>
+        <p>
+          SmartWasteTag is currently in active development under the Eurostars programme. We are engaging early with potential customers and partners to shape the product roadmap and plan field demonstrations.
+        </p>
+        <ul class="interest-bullets">
+          <li>Learn about early access and pilot programme opportunities</li>
+          <li>Receive project updates and milestone announcements</li>
+          <li>Discuss integration with your existing waste management IT systems</li>
+          <li>Explore partnership and co-development possibilities</li>
+          <li>Get a personalised briefing from the RFID Solutions team</li>
+        </ul>
+      </div>
+      <div class="form-card">
+        <h3>&#9993; Send Us a Message</h3>
+        <form id="interestForm" onsubmit="handleSubmit(event)">
+          <div class="form-row">
+            <div class="form-group">
+              <label for="firstName">First Name *</label>
+              <input type="text" id="firstName" name="firstName" placeholder="Ola" required />
+            </div>
+            <div class="form-group">
+              <label for="lastName">Last Name *</label>
+              <input type="text" id="lastName" name="lastName" placeholder="Nordmann" required />
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="email">Email Address *</label>
+            <input type="email" id="email" name="email" placeholder="ola@kommune.no" required />
+          </div>
+          <div class="form-group">
+            <label for="organisation">Organisation / Municipality *</label>
+            <input type="text" id="organisation" name="organisation" placeholder="Oslo Kommune" required />
+          </div>
+          <div class="form-group">
+            <label for="role">Your Role</label>
+            <select id="role" name="role">
+              <option value="">Select your role…</option>
+              <option value="municipality">Municipality / Public Authority</option>
+              <option value="waste-company">Waste Management Company</option>
+              <option value="technology">Technology / Integration Partner</option>
+              <option value="investor">Investor / Funding Body</option>
+              <option value="other">Other</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="message">Message</label>
+            <textarea id="message" name="message" placeholder="Tell us about your interest in SmartWasteTag, your current waste management setup, or any questions you have…"></textarea>
+          </div>
+          <button type="submit" class="btn-submit">
+            &#9993; Send via Email
+          </button>
+          <p class="form-note">Your message will be sent directly to the RFID Solutions AS project team. We aim to respond within 2 business days.</p>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-inner">
+    <div>
+      <div class="footer-brand-name">SmartWasteTag</div>
+      <p class="footer-brand-desc">
+        A Eurostars-funded research project developing an affordable, ruggedized VCSL TOF Laser Sensor for real-time waste bin fill-level monitoring. Led by RFID Solutions AS in partnership with Intspo AS and IRNAS d.o.o.
+      </p>
+    </div>
+    <div class="footer-col">
+      <h4>Project</h4>
+      <ul>
+        <li><a href="#about">About SmartWasteTag</a></li>
+        <li><a href="#technology">Technology</a></li>
+        <li><a href="#system">System Overview</a></li>
+        <li><a href="#market">Market</a></li>
+        <li><a href="#partners">Partners</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Contact</h4>
+      <ul>
+        <li><a href="mailto:post@rfid-solutions.no">post@rfid-solutions.no</a></li>
+        <li><a href="https://www.rfid-solutions.no" target="_blank" rel="noopener">rfid-solutions.no</a></li>
+        <li><a href="https://www.irnas.eu" target="_blank" rel="noopener">irnas.eu</a></li>
+        <li><a href="https://intspo.no" target="_blank" rel="noopener">intspo.no</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p>&copy; 2024–2026 RFID Solutions AS. SmartWasteTag is a Eurostars project. All rights reserved.</p>
+    <div class="eurostars-footer">
+      <img src="assets/eurostars-logo2.png" alt="Eurostars" />
+      <span>Co-funded by the Eurostars programme</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+  function handleSubmit(e) {
+    e.preventDefault();
+    const f = e.target;
+    const firstName = f.firstName.value.trim();
+    const lastName  = f.lastName.value.trim();
+    const email     = f.email.value.trim();
+    const org       = f.organisation.value.trim();
+    const role      = f.role.value;
+    const message   = f.message.value.trim();
+
+    const subject = encodeURIComponent(
+      `SmartWasteTag Interest – ${org}`
+    );
+    const body = encodeURIComponent(
+      `Name: ${firstName} ${lastName}\n` +
+      `Email: ${email}\n` +
+      `Organisation: ${org}\n` +
+      `Role: ${role || 'Not specified'}\n\n` +
+      `Message:\n${message || '(No message provided)'}\n\n` +
+      `---\nSent via smartwaste.rfid-solutions.no`
+    );
+
+    window.location.href = `mailto:post@rfid-solutions.no?subject=${subject}&body=${body}`;
+  }
+
+  // Smooth active nav highlight
+  const sections = document.querySelectorAll('section[id], div[id]');
+  const navLinks = document.querySelectorAll('.nav-links a');
+  window.addEventListener('scroll', () => {
+    let current = '';
+    sections.forEach(s => {
+      if (window.scrollY >= s.offsetTop - 120) current = s.id;
+    });
+    navLinks.forEach(a => {
+      a.style.color = a.getAttribute('href') === `#${current}` ? 'var(--green-mid)' : '';
+    });
+  });
+</script>
+</body>
+</html>
